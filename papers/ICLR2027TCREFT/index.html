@@ -1,0 +1,1121 @@
+
+    
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>[ICLR] Explainability from Training with Applications to TCR-Epitope Prediction</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🔬</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/theme/github.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/theme/material-darker.min.css">
+    
+    
+<link rel="stylesheet" href="/css/var.css">
+
+    
+<link rel="stylesheet" href="/css/nav.css">
+
+    
+<link rel="stylesheet" href="/css/footer.css">
+
+    <style>
+        :root {
+            --font-sans: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-dserif: 'DM Serif Text', serif;
+            --hero-bg-color: #f5f5f5;
+            --hero-text-color: #222;
+        }
+        h1, h2, h3, h4 { font-family: var(--font-dserif); }
+        body { font-family: var(--font-sans); }
+        .is-dmserif { font-family: var(--font-dserif); }
+        .is-mono { font-family: var(--font-mono); }
+        /* Link chips — a port of React Bits' Jelly Radio
+           (reactbits.dev/micro/jelly-radio) at gap 4, barge 0. Upstream is a
+           radio group driven by clicks; here the chips are links, so hover
+           takes the place of selection: the hovered chip swells and opens to
+           show its label while its neighbours barge aside and shrink. The
+           springs live in the script at the bottom of this file; these rules
+           only describe the resting shape. */
+        .jelly-row {
+            --jr-gap: 4px;
+            --jr-radius: 18px;
+            --jr-h: 32px;
+            --jr-font: 13px;
+            --jr-px: 12px;
+            --jr-pad-x: 12px;   /* both recomputed by the script from the */
+            --jr-pad-y: 4px;    /* measured chip size, as upstream does */
+            --jr-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+            --jr-chip: rgba(0, 0, 0, 0.05);
+            --jr-chip-hover: rgba(0, 0, 0, 0.09);
+            --jr-border: rgba(0, 0, 0, 0.08);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--jr-gap);
+            padding: var(--jr-pad-y) var(--jr-pad-x);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .jelly-chip {
+            position: relative; margin: 0; padding: 0; border: 0;
+            background: none; color: inherit; font: inherit; text-decoration: none;
+            transform-origin: 50% 50%; will-change: transform;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .jelly-chip:hover, .jelly-chip:focus { text-decoration: none; color: inherit; }
+        .jelly-chip__skin {
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            height: var(--jr-h); padding: 0 var(--jr-px); border-radius: var(--jr-radius);
+            border: 1px solid var(--jr-border);
+            background: var(--jr-chip); color: inherit;
+            font-size: var(--jr-font); font-weight: 500; line-height: 1; white-space: nowrap;
+            overflow: hidden;
+            transition: background-color 200ms ease, border-color 200ms ease;
+        }
+        .jelly-chip:hover .jelly-chip__skin,
+        .jelly-chip:focus-visible .jelly-chip__skin { background: var(--jr-chip-hover); }
+        .jelly-chip__icon { display: inline-flex; flex: 0 0 auto; }
+        /* Collapsed to nothing until the chip is hovered; max-width animates
+           because the label has no fixed width to transition from. */
+        .jelly-chip__label {
+            /* min-width: 0 because a flex item's automatic minimum size would
+               outrank max-width: 0 and keep the label at full width. */
+            display: inline-block; min-width: 0; max-width: 0; opacity: 0; margin-left: 0;
+            overflow: hidden; white-space: nowrap;
+            transition: max-width 280ms var(--jr-ease-out), opacity 200ms ease,
+                        margin-left 280ms var(--jr-ease-out);
+        }
+        .jelly-chip:hover .jelly-chip__label,
+        .jelly-chip:focus-visible .jelly-chip__label,
+        .jelly-chip.is-pressed .jelly-chip__label { max-width: 220px; opacity: 1; margin-left: 0.45em; }
+        /* Touch has no hover, so a press stands in for it. */
+        .jelly-chip { touch-action: manipulation; }
+        .jelly-chip.is-pressed .jelly-chip__skin { background: var(--jr-chip-hover); }
+        /* Nav bar chips: transparent, and blurring whatever shows through the
+           glass bar behind them. */
+        .jelly-row--nav {
+            --jr-h: 30px;
+            --jr-font: 12px;
+            --jr-px: 10px;
+            --jr-chip: transparent;
+            --jr-chip-hover: rgba(0, 0, 0, 0.08);
+            --jr-border: transparent;
+        }
+        .jelly-row--nav .jelly-chip__skin {
+            backdrop-filter: blur(8px) saturate(1.3);
+            -webkit-backdrop-filter: blur(8px) saturate(1.3);
+        }
+        @media (prefers-color-scheme: dark) {
+            html:not([data-theme="light"]) .jelly-row {
+                --jr-chip: rgba(255, 255, 255, 0.1);
+                --jr-chip-hover: rgba(255, 255, 255, 0.18);
+                --jr-border: rgba(255, 255, 255, 0.14);
+            }
+            html:not([data-theme="light"]) .jelly-row--nav {
+                --jr-chip: transparent;
+                --jr-chip-hover: rgba(255, 255, 255, 0.16);
+                --jr-border: transparent;
+            }
+        }
+        html[data-theme="dark"] .jelly-row {
+            --jr-chip: rgba(255, 255, 255, 0.1);
+            --jr-chip-hover: rgba(255, 255, 255, 0.18);
+            --jr-border: rgba(255, 255, 255, 0.14);
+        }
+        html[data-theme="dark"] .jelly-row--nav {
+            --jr-chip: transparent;
+            --jr-chip-hover: rgba(255, 255, 255, 0.16);
+            --jr-border: transparent;
+        }
+        /* Bulma hides .navbar-menu below 1024px, which on this page would hide
+           the entire link row and leave a bar holding nothing but a burger.
+           Show it inline instead, stripped of the dropdown dressing Bulma gives
+           it on mobile, and drop the burger since the Cite chip is right there. */
+        @media screen and (max-width: 1023px) {
+            .custom-frosted-navbar { display: flex; align-items: center; }
+            .custom-frosted-navbar .navbar-brand { flex: 0 0 auto; min-height: 0; }
+            .custom-frosted-navbar .navbar-menu {
+                display: flex; align-items: center; flex: 1 1 auto; min-width: 0;
+                background: transparent; box-shadow: none; padding: 0;
+            }
+            .custom-frosted-navbar .navbar-end {
+                display: flex; align-items: center; margin-left: auto; flex: 0 0 auto;
+            }
+            .custom-frosted-navbar .navbar-burger { display: none; }
+            .custom-frosted-navbar .navbar-brand .navbar-item h1 { font-size: 0.95rem; }
+            .custom-frosted-navbar .navbar-item { padding: 0.25rem 0.5rem; }
+            .jelly-row--nav { --jr-h: 28px; --jr-px: 8px; }
+        }
+        @media screen and (max-width: 600px) {
+            /* Narrow: the section indicator gives up its room to the chips. */
+            .custom-frosted-navbar .navbar-center { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .jelly-chip__label { transition: none; }
+        }
+        .sup { font-size: 0.7em; vertical-align: super; }
+        .sup[data-symbol="plus"]::after { content: "⁺"; }
+        .sup[data-symbol="minus"]::after { content: "⁻"; }
+        .sup[data-symbol="star"]::after { content: "*"; }
+        .sup[data-number="1"]::after { content: "¹"; } .sup[data-number="2"]::after { content: "²"; }
+        .sup[data-number="3"]::after { content: "³"; } .sup[data-number="4"]::after { content: "⁴"; }
+        .sup[data-number="5"]::after { content: "⁵"; } .sup[data-number="6"]::after { content: "⁶"; }
+        .sup[data-number="7"]::after { content: "⁷"; } .sup[data-number="8"]::after { content: "⁸"; }
+        .sup[data-number="9"]::after { content: "⁹"; } .sup[data-number="0"]::after { content: "⁰"; }
+        /* Bottom nav as a glass surface — a port of React Bits' GlassSurface
+           (reactbits.dev/components/glass-surface) at backgroundOpacity 0.77,
+           distortionScale -150, blur 30, displace 0.9. The refraction is a real
+           SVG displacement map fed to backdrop-filter, generated at the bar's
+           measured size by the script at the bottom of this file. Browsers
+           without backdrop-filter: url() — Safari and Firefox — get the plain
+           blur of .glass-surface--fallback instead. The component's light-dark()
+           and oklch color-mix() are written out per theme here, since this page
+           switches on html[data-theme]. */
+        /* Tucked out of the way once the footer is on screen, so the bar
+           never floats over it. The base translateX has to be repeated in the
+           tucked state or the bar would jump to the right as it leaves. */
+        .navbar-container.is-tucked {
+            opacity: 0;
+            transform: translateX(-50%) translateY(150%);
+            pointer-events: none;
+        }
+        .navbar-container {
+            transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 1200px; z-index: 1000; border-radius: 2rem;
+            overflow: hidden;
+            --glass-frost: 0.77;
+            --glass-saturation: 1;
+            /* Plain glass as the resting state, so the bar is still legible
+               before the script classifies the browser (or if it never runs).
+               Both surface classes override it. */
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px) saturate(1.8);
+            -webkit-backdrop-filter: blur(12px) saturate(1.8);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        @media (prefers-color-scheme: dark) {
+            html:not([data-theme="light"]) .navbar-container { background: rgba(255, 255, 255, 0.1); }
+        }
+        html[data-theme="dark"] .navbar-container { background: rgba(255, 255, 255, 0.1); }
+        .glass-surface__filter {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            opacity: 0; pointer-events: none; z-index: -1;
+        }
+        .navbar-container.glass-surface--svg {
+            background: hsl(0 0% 100% / var(--glass-frost));
+            backdrop-filter: url(#glass-filter-navbar) saturate(var(--glass-saturation));
+            box-shadow:
+                0 0 2px 1px rgba(0, 0, 0, 0.15) inset,
+                0 0 10px 4px rgba(0, 0, 0, 0.1) inset,
+                0 4px 16px rgba(17, 17, 26, 0.05),
+                0 8px 24px rgba(17, 17, 26, 0.05),
+                0 16px 56px rgba(17, 17, 26, 0.05),
+                0 4px 16px rgba(17, 17, 26, 0.05) inset,
+                0 8px 24px rgba(17, 17, 26, 0.05) inset,
+                0 16px 56px rgba(17, 17, 26, 0.05) inset;
+        }
+        /* No SVG filter in backdrop-filter here - that is every browser on
+           iOS, since they all run WebKit - so the refraction is faked: a raking
+           highlight across the surface plus a bright top rim, over a stronger
+           blur. It reads as glass rather than as a flat frosted panel. */
+        .navbar-container.glass-surface--fallback {
+            background:
+                linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.6) 0%,
+                    rgba(255, 255, 255, 0.28) 38%,
+                    rgba(255, 255, 255, 0.2) 62%,
+                    rgba(255, 255, 255, 0.45) 100%);
+            backdrop-filter: blur(18px) saturate(1.9) brightness(1.06);
+            -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(1.06);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.3),
+                inset 0 0 14px 0 rgba(255, 255, 255, 0.25),
+                0 8px 32px 0 rgba(31, 38, 135, 0.18),
+                0 2px 16px 0 rgba(31, 38, 135, 0.1);
+        }
+        @media (prefers-color-scheme: dark) {
+            html:not([data-theme="light"]) .navbar-container.glass-surface--svg {
+                background: hsl(0 0% 0% / var(--glass-frost));
+                box-shadow:
+                    0 0 2px 1px rgba(255, 255, 255, 0.35) inset,
+                    0 0 10px 4px rgba(255, 255, 255, 0.15) inset,
+                    0 4px 16px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+            }
+            html:not([data-theme="light"]) .navbar-container.glass-surface--fallback {
+                background:
+                    linear-gradient(135deg,
+                        rgba(255, 255, 255, 0.22) 0%,
+                        rgba(255, 255, 255, 0.07) 38%,
+                        rgba(255, 255, 255, 0.05) 62%,
+                        rgba(255, 255, 255, 0.16) 100%);
+                backdrop-filter: blur(18px) saturate(1.9) brightness(1.15);
+                -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(1.15);
+                border: 1px solid rgba(255, 255, 255, 0.22);
+                box-shadow:
+                    inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
+                    inset 0 -1px 0 0 rgba(255, 255, 255, 0.12),
+                    inset 0 0 14px 0 rgba(255, 255, 255, 0.1),
+                    0 8px 32px 0 rgba(0, 0, 0, 0.35);
+            }
+        }
+        html[data-theme="dark"] .navbar-container.glass-surface--svg {
+            background: hsl(0 0% 0% / var(--glass-frost));
+            box-shadow:
+                0 0 2px 1px rgba(255, 255, 255, 0.35) inset,
+                0 0 10px 4px rgba(255, 255, 255, 0.15) inset,
+                0 4px 16px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+        html[data-theme="dark"] .navbar-container.glass-surface--fallback {
+            background:
+                linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.22) 0%,
+                    rgba(255, 255, 255, 0.07) 38%,
+                    rgba(255, 255, 255, 0.05) 62%,
+                    rgba(255, 255, 255, 0.16) 100%);
+            backdrop-filter: blur(18px) saturate(1.9) brightness(1.15);
+            -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(1.15);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.12),
+                inset 0 0 14px 0 rgba(255, 255, 255, 0.1),
+                0 8px 32px 0 rgba(0, 0, 0, 0.35);
+        }
+        /* The bar itself no longer frosts anything — the surface around it does. */
+        .custom-frosted-navbar {
+            background-color: transparent; border-radius: 1rem;
+            padding-left: 1rem; padding-right: 1rem; height: 100%;
+        }
+        .custom-frosted-navbar .navbar-item { background-color: transparent !important; }
+        .navbar-center { flex-grow: 1; display: flex; justify-content: center; align-items: center; overflow: hidden; white-space: nowrap; text-align: center; min-width: 0; }
+        #section-indicator-container { display: flex; align-items: center; justify-content: center; height: 100%; overflow: hidden; }
+        .section-nav-link { display: inline-block; cursor: pointer; text-decoration: none; transition: all 0.3s ease-in-out; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 15vw; }
+        .section-nav-link.is-active { transform: scale(1.05); max-width: 30vw; }
+        #citation-content { white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; max-width: 100%; box-sizing: border-box; }
+        /* Citation block: the format tabs cross-fade and the box eases to the
+           new height, instead of the text swapping and the page jumping. */
+        .citation-toolbar {
+            display: flex; align-items: flex-end; justify-content: space-between;
+            gap: 1rem; flex-wrap: wrap;
+        }
+        #citation-tabs a { transition: color 0.2s ease, border-bottom-color 0.2s ease; }
+        #citation-content-wrapper {
+            overflow: hidden;
+            transition: opacity 0.15s ease, height 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #citation-content-wrapper.is-switching { opacity: 0; }
+        #citation-content-wrapper .CodeMirror {
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 0.4rem 0.2rem;
+            font-size: 0.92rem;
+        }
+        .citation-copy {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            margin-bottom: 0.5rem; padding: 0.35rem 0.9rem;
+            border: 1px solid var(--border-color); border-radius: 2rem;
+            background: transparent; color: var(--black-4);
+            font-family: inherit; font-size: 0.85rem; line-height: 1.4;
+            cursor: pointer; white-space: nowrap;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        .citation-copy:hover { color: var(--black-2); background: var(--white-2); }
+        .citation-copy.is-copied { color: var(--link); border-color: var(--link); }
+        /* QR: always dark-on-white on its own plate. An inverted code is not
+           reliably scannable, and theme-coloured codes were what made this
+           disappear against a matching background. */
+        .share-qr { display: inline-flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+        .share-qr .share-qr-plate {
+            padding: 0.75rem; border-radius: 0.75rem;
+            background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+            line-height: 0;
+        }
+        .share-qr img, .share-qr canvas { display: block; width: 100%; height: auto; max-width: 200px; }
+        .share-qr-caption { margin: 0; font-size: 0.8rem; color: var(--black-4); }
+        @media (prefers-reduced-motion: reduce) {
+            #citation-content-wrapper { transition: none; }
+        }
+        .hero-bordered { border-top: 2px solid #ccc; border-bottom: 2px solid #ccc; }
+        /* Award badges — mirrors themes/cupertino/source/css/awards.css, inlined
+           because paper pages are standalone and don't load the theme's CSS. */
+        .award-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-left: 0.5rem; vertical-align: middle; white-space: nowrap; }
+        /* Own line under the title rather than trailing another element. */
+        .award-badges-block { display: flex; margin: -0.5rem 0 1.25rem; }
+        .award-badge {
+            display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.4em;
+            padding: 0.25em 0.75em; border-radius: 2em;
+            font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600; line-height: 1.4;
+            white-space: nowrap; color: var(--award-c);
+            background: color-mix(in srgb, var(--award-c) 14%, transparent);
+            border: 1px solid color-mix(in srgb, var(--award-c) 32%, transparent);
+        }
+        .award-badge i { font-size: 0.85em; }
+        .award-amber { --award-c: #b45309; } .award-violet { --award-c: #6d28d9; }
+        .award-rose { --award-c: #be123c; } .award-emerald { --award-c: #047857; }
+        .award-sky { --award-c: #0369a1; } .award-fuchsia { --award-c: #a21caf; }
+        @media (prefers-color-scheme: dark) {
+            html:not([data-theme="light"]) .award-amber { --award-c: #fbbf24; }
+            html:not([data-theme="light"]) .award-violet { --award-c: #a78bfa; }
+            html:not([data-theme="light"]) .award-rose { --award-c: #fb7185; }
+            html:not([data-theme="light"]) .award-emerald { --award-c: #34d399; }
+            html:not([data-theme="light"]) .award-sky { --award-c: #38bdf8; }
+            html:not([data-theme="light"]) .award-fuchsia { --award-c: #e879f9; }
+        }
+        html[data-theme="dark"] .award-amber { --award-c: #fbbf24; }
+        html[data-theme="dark"] .award-violet { --award-c: #a78bfa; }
+        html[data-theme="dark"] .award-rose { --award-c: #fb7185; }
+        html[data-theme="dark"] .award-emerald { --award-c: #34d399; }
+        html[data-theme="dark"] .award-sky { --award-c: #38bdf8; }
+        html[data-theme="dark"] .award-fuchsia { --award-c: #e879f9; }
+        /* The colour-scheme switch rides in the shared footer now, styled by
+           css/footer.css, so its rules are no longer inlined here. Dark rules
+           below still key off html[data-theme]; the script at the end of the
+           page keeps that attribute in step with body[data-color-scheme], which
+           is what the theme's own CSS switches on. */
+        .paper-doc-footer {
+            max-width: 980px; margin: 0 auto; padding: 2.5rem 16px 0.5rem;
+            text-align: center; font-size: 0.9rem; color: var(--black-4);
+        }
+        .paper-doc-footer p { margin: 0.2rem 0; }
+        /* Clears the shared nav, which is fixed to the top of the viewport. */
+        body { margin-top: 56px; }
+        /* Line the shared nav up with the masthead below it rather than the
+           theme's 980px column: the venue row sits directly in .hero-body, so
+           its left edge is that block's 1.5rem padding (is-small hero), with no
+           container centring it. */
+        #theme-nav > .inner {
+            width: auto;
+            max-width: none;
+            padding: 0 1.5rem;
+        }
+        /* Bulma also styles .title, and its .title:not(:last-child) rule
+           outranks the theme's nav/footer rules, so the shared chrome inherits
+           a 1.5rem gap and Bulma's fixed grey. Both are undone here; the
+           selectors are deliberately specific enough to win. */
+        #theme-nav .title,
+        #theme-nav .title:not(:last-child) {
+            margin: 0;
+            font-size: 20px;
+            font-weight: normal;
+            line-height: 48px;
+            word-break: normal;
+        }
+        footer .links .title {
+            margin: 0 0 8px;
+            font-size: 17px;
+            font-weight: 500;
+            line-height: 1.3;
+            color: var(--black-2);
+            word-break: normal;
+        }
+        /* Bulma's bare <a> colour would override the theme's link colour in the
+           footer, where the theme only colours .item. */
+        footer a { color: var(--link); }
+        footer .item { color: var(--footer-link-grey); }
+        .CodeMirror { font-family: 'Cascadia Code', 'Cascadia Mono', 'JetBrains Mono', 'Fira Code', monospace; height: auto !important; }
+        .CodeMirror-scroll { overflow: hidden !important; min-height: auto; }
+    </style>
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body data-color-scheme="auto" data-config-root="/">
+    <script>
+    /* Apply the saved colour scheme before first paint. main.js does this too,
+       but only once the footer (and its switch) exists at the end of the page,
+       which would be a visible flash away. */
+    (function(){
+        var match = document.cookie.split('; ').find(function(row) { return row.indexOf('color-scheme=') === 0; });
+        var scheme = match ? match.split('=')[1] : 'auto';
+        document.body.setAttribute('data-color-scheme', scheme);
+        if (scheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else if (scheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+    </script>
+
+    <nav id="theme-nav">
+    <div class="inner">
+        <a class="title" href="/"><img class="nav-favicon" src="/images/favicon.png" alt="">Jiarui Li</a>
+        <div class="nav-arrow"></div>
+        <div class="nav-items">
+            <a class="nav-item nav-item-home" href="/">Home</a>
+            
+            
+            <a class="nav-item" href="/papers">Publications</a>
+            
+            
+            
+            <a class="nav-item" href="/projects">Projects</a>
+            
+            
+            
+            <a class="nav-item" href="/resume">Resume</a>
+            
+            
+            
+            
+            <a class="nav-item nav-item-search nav-item-icon" href="/search/" aria-label="Search">&nbsp;</a>
+            
+            
+            
+        </div>
+    </div>
+</nav>
+
+    <div class="navbar-container">
+        <svg class="glass-surface__filter" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <defs>
+                <filter id="glass-filter-navbar" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+                    <feImage id="glass-map-navbar" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map" />
+                    <!-- One displacement pass per channel, each offset a little, so the
+                         edge refracts with a touch of chromatic aberration. -->
+                    <feDisplacementMap id="glass-red-navbar" in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="dispRed" />
+                    <feColorMatrix in="dispRed" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
+                    <feDisplacementMap id="glass-green-navbar" in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="dispGreen" />
+                    <feColorMatrix in="dispGreen" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
+                    <feDisplacementMap id="glass-blue-navbar" in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="dispBlue" />
+                    <feColorMatrix in="dispBlue" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
+                    <feBlend in="red" in2="green" mode="screen" result="rg" />
+                    <feBlend in="rg" in2="blue" mode="screen" result="output" />
+                    <feGaussianBlur id="glass-blur-navbar" in="output" stdDeviation="0.9" />
+                </filter>
+            </defs>
+        </svg>
+        <div class="navbar custom-frosted-navbar" role="navigation" aria-label="main navigation">
+            <div class="navbar-brand">
+                <div class="navbar-item">
+                    <h1 class="is-size-5 has-text-weight-bold">ICLR 2027</h1>
+                </div>
+                <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" href="#cite">
+                  <i class="fa-solid fa-quote-right"></i>
+                </a>
+            </div>
+            <div id="navbarMenu" class="navbar-menu">
+                <div class="navbar-center is-flex-mobile">
+                    <div class="navbar-item is-flex-mobile">
+                      <div class="buttons has-addons is-centered" id="section-indicator-container"></div>
+                    </div>
+                </div>
+                <div class="navbar-end">
+                    <div class="jelly-row jelly-row--nav is-dmserif">
+
+                        <a class="jelly-chip" target="_blank" rel="noopener" href="https://openreview.net/forum?id=PTf4tPbIbN">
+                            <span class="jelly-chip__skin">
+                                <span class="jelly-chip__icon"><i class="fa-regular fa-file"></i></span>
+                                <span class="jelly-chip__label">Paper</span>
+                            </span>
+                        </a>
+
+                        <a class="jelly-chip" target="_blank" rel="noopener" href="https://arxiv.org/abs/2609.36354">
+                            <span class="jelly-chip__skin">
+                                <span class="jelly-chip__icon"><i class="ai ai-arxiv"></i></span>
+                                <span class="jelly-chip__label">arXiv</span>
+                            </span>
+                        </a>
+
+                        <a class="jelly-chip" href="li2027explainability.pdf">
+                            <span class="jelly-chip__skin">
+                                <span class="jelly-chip__icon"><i class="fa-solid fa-file-pdf"></i></span>
+                                <span class="jelly-chip__label">PDF</span>
+                            </span>
+                        </a>
+
+                        <a class="jelly-chip" href="#cite">
+                            <span class="jelly-chip__skin">
+                                <span class="jelly-chip__icon"><i class="fa-solid fa-quote-right"></i></span>
+                                <span class="jelly-chip__label">Cite</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero is-small">
+        <div class="hero-body">
+            <article class="media">
+                
+                <figure class="media-left">
+                    <div class="logo-container" style="height:21pt;">
+                        <img src="./images/iclr-navbar-logo.svg" style="max-width: auto;height: 100%;display: block;">
+                    </div>
+                </figure>
+                
+                <div class="media-content is-hidden-mobile">
+                    <h1 class="subtitle">The Fifteenth International Conference on Learning Representations</h1>
+                </div>
+                <div class="media-content is-hidden-tablet">
+                    <h1 class="subtitle">ICLR</h1>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <section class="hero is-bold is-halfheight mt-0">
+        <div class="hero-body">
+            <div class="container has-text-left">
+                <div class="content">
+                    <h4 class="subtitle" style="font-weight: 400; color: #555;">2027 April</h4>
+                    <h1 class="title mt-0">Explainability from Training with Applications to TCR-Epitope Prediction</h1>
+                    
+                    <p class="is-dmserif mb-0">
+
+                        <a target="_blank" rel="noopener" href="https://www.jiarui-li.com/"><strong>Jiarui Li</strong></a><span class="sup" data-number="1"></span> &middot; 
+
+                        <a target="_blank" rel="noopener" href="https://zachyin.com/"><strong>Zixiang Yin</strong></a><span class="sup" data-number="1"></span> &middot; 
+
+                        <a target="_blank" rel="noopener" href="https://medicine.tulane.edu/departments/biochemistry-molecular-biology-tulane-cancer-center-debakey/faculty/samuel-j-landry-phd"><strong>Samuel J. Landry</strong></a><span class="sup" data-number="2"></span> &middot; 
+
+                        <a target="_blank" rel="noopener" href="https://www.cs.tulane.edu/~zding1/"><strong>Zhengming Ding</strong></a><span class="sup" data-number="1"></span> &middot; 
+
+                        <a target="_blank" rel="noopener" href="https://ramgopalmettu.org/"><strong>Ramgopal R. Mettu</strong></a><span class="sup" data-number="1"></span><span class="sup" data-symbol="star"></span>
+
+                    </p>
+                    <p class="is-dmserif">
+
+                        <span class="sup" data-number="1"></span>Department of Computer Science, Tulane University<br>
+
+                        <span class="sup" data-number="2"></span>Department of Biochemistry and Molecular Biology, Tulane University School of Medicine<br>
+
+
+<span class="sup" data-symbol="star"></span>Corresponding Author(s)<br>
+                    </p>
+                    <p>
+                        <div class="jelly-row is-dmserif">
+
+                            <a class="jelly-chip" target="_blank" rel="noopener" href="https://openreview.net/forum?id=PTf4tPbIbN">
+                                <span class="jelly-chip__skin">
+                                    <span class="jelly-chip__icon"><i class="fa-regular fa-file"></i></span>
+                                    <span class="jelly-chip__label">Paper</span>
+                                </span>
+                            </a>
+
+                            <a class="jelly-chip" target="_blank" rel="noopener" href="https://arxiv.org/abs/2609.36354">
+                                <span class="jelly-chip__skin">
+                                    <span class="jelly-chip__icon"><i class="ai ai-arxiv"></i></span>
+                                    <span class="jelly-chip__label">arXiv</span>
+                                </span>
+                            </a>
+
+                            <a class="jelly-chip" href="li2027explainability.pdf">
+                                <span class="jelly-chip__skin">
+                                    <span class="jelly-chip__icon"><i class="fa-solid fa-file-pdf"></i></span>
+                                    <span class="jelly-chip__label">PDF</span>
+                                </span>
+                            </a>
+
+                            <a class="jelly-chip" href="#cite">
+                                <span class="jelly-chip__skin">
+                                    <span class="jelly-chip__icon"><i class="fa-solid fa-quote-right"></i></span>
+                                    <span class="jelly-chip__label">Cite</span>
+                                </span>
+                            </a>
+                        </div>
+                    </p>
+                </div>
+                
+                <div class="breadcrumb is-small" role="navigation" aria-label="breadcrumbs">
+                    <ul>
+
+                        
+                        <li><a href="/">Home</a></li>
+                        
+
+                        
+                        <li><a href="/papers/">Papers</a></li>
+                        
+
+                        
+                        <li class="is-active"><a aria-current="page">ICLR 2027</a></li>
+                        
+
+                    </ul>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container is-max-desktop">
+            <div class="content" id="markdown-output-container">
+                <p>Deep learning models have achieved strong performance in artificial intelligence for science, yet their black-box nature limits our understanding of how they learn scientific tasks. Existing methods for interpretability provide limited insight into how models organize evidence and evolve during learning. We introduce explainability from training (EFT), a model-agnostic paradigm that traces model interpretation during training to explain why models rely on specific features and how they organize these features as predictive evidence. We apply EFT to four state-of-the-art T cell receptor (TCR)-epitope prediction models, TCR-SRIM, TULIP, MixTCRpred, and NetTCR-2.2, spanning post-hoc and interpret-by-design approaches as well as transformers and CNNs. To investigate how structural information affects model explanations, we introduce a benchmark, TCR-XAI2, containing 388 unique experimentally resolved TCR-epitope structures, complemented by structures predicted using AlphaFold3, Boltz-2, TCRModel2, tFold-TCR, and OpenFold3. Using EFT with TCR-XAI2, we demonstrate that (1) CNN and transformer models exhibit distinct learning trajectories; (2) TCR α and β evidence can conflict during learning, limiting the benefits of jointly modeling both chains, while MHC information mitigates this; and (3) real versus predicted structural data for TCR-epitope prediction exhibits distinct TCR and peptide feature preferences as well as differing trajectories of model certainty.</p>
+<p><img src="./images/intro.png" alt="intro"><br><em>The <strong>Explainability from Training (EFT)</strong> paradigm tracks model interpretations during training to obtain importance trajectories, clusters them into interpretation trajectories, and organizes them into learning trajectories that provide explanations. The diagram of TCR-epitope binding is from SwiftTCR (Parizi et al., 2026).</em></p>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container is-max-desktop">
+            <h2 class="title is-4" id="cite">Cite This Work</h2>
+            <div class="grid has-3-cols">
+                <div class="cell is-col-span-2">
+                    <div class="citation-toolbar">
+                        <div class="tabs mb-0" id="citation-tabs">
+                            <ul>
+
+                                <li class="is-active"><a href="#">Bibtex</a></li>
+
+                                <li><a href="#">APA</a></li>
+
+                            </ul>
+                        </div>
+                        <button type="button" class="citation-copy" id="citation-copy">
+                            <i class="fa-regular fa-copy" aria-hidden="true"></i><span class="citation-copy-label">Copy</span>
+                        </button>
+                    </div>
+                    <div id="citation-content-wrapper" style="min-height:100px;"></div>
+                </div>
+                <div class="cell has-text-centered is-flex is-justify-content-center is-align-items-center">
+                    <div class="share-qr">
+                        <div class="share-qr-plate"><div id="share-col"></div></div>
+                        <p class="share-qr-caption">Scan to open this page</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <div class="paper-doc-footer">
+        <p>CC BY 4.0</p>
+        <p>Build <a target="_blank" rel="noopener" href="https://github.com/Jiarui0923/paperpage">PaperPage</a> for your paper.</p>
+    </div>
+    <footer>
+    <div class="inner">
+        <div class="links">
+            
+            <div class="group">
+                <h2 class="title">Jerry</h2>
+                
+                <a href="/resume" class="item">Resume</a>
+                
+                <a href="/papers" class="item">Publications</a>
+                
+                <a href="/projects" class="item">Projects</a>
+                
+                <a href="/search" class="item">Search</a>
+                
+            </div>
+            
+        </div>
+        <span>&copy; 2026 Jiarui Li<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a> | Migrated from Cupertino theme </span>
+        
+        
+            <br>
+            
+            <div class="color-scheme-toggle rubber-segment" role="radiogroup" id="theme-color-scheme-toggle"
+                 data-radius="20" data-glide="55" data-speed="1.4" data-squash="3.5">
+                <span class="rubber-thumb" aria-hidden="true"></span>
+                <label class="rubber-option">
+                    <input type="radio" name="color-scheme" value="light">
+                    <span><i class="fa-solid fa-sun" aria-hidden="true"></i>Light</span>
+                </label>
+                <label class="rubber-option">
+                    <input type="radio" name="color-scheme" value="dark">
+                    <span><i class="fa-solid fa-moon" aria-hidden="true"></i>Dark</span>
+                </label>
+                <label class="rubber-option">
+                    <input type="radio" name="color-scheme" value="auto">
+                    <span><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>Auto</span>
+                </label>
+            </div>
+        
+    </div>
+</footer>
+
+
+    
+    
+<script src="/js/main.js"></script>
+
+    
+<script src="/js/rubber-segment.js"></script>
+
+    
+    
+<script src="/js/jelly-chips.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/shell/shell.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/stex/stex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/yaml/yaml.min.js"></script>
+    <script>
+    (function(){
+        // Theme — must run first so data-theme is correct before CM init. The
+        // switch lives in the shared footer and is owned by main.js, which
+        // writes body[data-color-scheme]; this page's CSS (and CodeMirror, and
+        // the QR code) key off html[data-theme], so the two are mirrored here.
+        var htmlEl = document.documentElement;
+        function applyTheme() {
+            var scheme = document.body.getAttribute('data-color-scheme') || 'auto';
+            if (scheme === 'light') htmlEl.setAttribute('data-theme','light');
+            else if (scheme === 'dark') htmlEl.setAttribute('data-theme','dark');
+            else htmlEl.removeAttribute('data-theme');  // auto: follow the OS
+        }
+        applyTheme();
+        // Called by name, not captured: the QR code block below swaps
+        // applyTheme for a wrapper that also redraws the code.
+        new MutationObserver(function() { applyTheme(); })
+            .observe(document.body, { attributes: true, attributeFilter: ['data-color-scheme'] });
+
+        // CodeMirror theme depends on restored page theme
+        // In auto mode there is no data-theme attribute at all - the CSS falls
+        // through to prefers-color-scheme - so reading the attribute alone would
+        // leave CodeMirror on its light theme over a dark page.
+        var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        function pageIsDark() {
+            var attr = htmlEl.getAttribute('data-theme');
+            if (attr === 'dark') return true;
+            if (attr === 'light') return false;
+            return darkQuery.matches;
+        }
+        var cmTheme = pageIsDark() ? 'material-darker' : 'github';
+        var cmInstances = [];
+        var citCM = null;
+
+        // Citation tabs with CodeMirror (no line numbers, bibtex syntax highlight)
+        var tabsUl = document.querySelector('#citation-tabs ul');
+        var citWrapper = document.getElementById('citation-content-wrapper');
+        var citData = {"Bibtex":"@inproceedings{li2027explainability,\n  title={Explainability from Training with Applications to {TCR}-Epitope Prediction},\n  author={Li, Jiarui and Yin, Zixiang and Landry, Samuel J and Ding, Zhengming and Mettu, Ramgopal R},\n  booktitle={The Fifteenth International Conference on Learning Representations},\n  year={2027},\n  url={https://openreview.net/forum?id=PTf4tPbIbN}\n}\n","APA":"Li, J., Yin, Z., Landry, S. J., Ding, Z., & Mettu, R. R. (2027). Explainability from Training with Applications to TCR-Epitope Prediction. In The Fifteenth International Conference on Learning Representations."};
+        function initCitCM(initialTab) {
+            if (typeof CodeMirror === 'undefined') { setTimeout(function(){ initCitCM(initialTab); }, 100); return; }
+            var val = initialTab ? citData[initialTab] || '' : '';
+            citCM = CodeMirror(citWrapper, {
+                value: val,
+                mode: initialTab === 'Bibtex' ? 'stex' : '',
+                theme: cmTheme,
+                readOnly: true,
+                lineNumbers: false,
+                lineWrapping: true,
+                viewportMargin: Infinity
+            });
+            setTimeout(function(){ if (citCM) citCM.refresh(); }, 50);
+        }
+        var firstKey = Object.keys(citData)[0];
+        initCitCM(firstKey);
+
+        // Switching format: fade the box out, swap the text, then ease from the
+        // old height to the new one so the section does not jump.
+        var citSwitchTO = null;
+        var citSettleTO = null;
+        function showCitation(tabName) {
+            if (!citCM) return;
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var apply = function() {
+                citCM.setValue(citData[tabName] || '');
+                citCM.setOption('mode', tabName === 'Bibtex' ? 'stex' : null);
+                citCM.refresh();
+            };
+            if (reduce) { apply(); return; }
+            var fromHeight = citWrapper.getBoundingClientRect().height;
+            citWrapper.classList.add('is-switching');
+            window.clearTimeout(citSwitchTO);
+            window.clearTimeout(citSettleTO);
+            citSwitchTO = window.setTimeout(function() {
+                citWrapper.style.height = fromHeight + 'px';
+                apply();
+                var toHeight = citCM.getWrapperElement().offsetHeight;
+                requestAnimationFrame(function() {
+                    citWrapper.style.height = toHeight + 'px';
+                    citWrapper.classList.remove('is-switching');
+                    // Back to auto once the transition is done, so later
+                    // reflows (a resize, a font load) are not pinned.
+                    citSettleTO = window.setTimeout(function() { citWrapper.style.height = ''; }, 280);
+                });
+            }, 150);
+        }
+
+        tabsUl.addEventListener('click', function(e) {
+            e.preventDefault();
+            var a = e.target.closest('a');
+            if (!a) return;
+            if (a.parentElement.classList.contains('is-active')) return;
+            tabsUl.querySelectorAll('li').forEach(function(l){ l.classList.remove('is-active'); });
+            a.parentElement.classList.add('is-active');
+            showCitation(a.textContent);
+        });
+
+        // Copy the citation currently on show.
+        var copyBtn = document.getElementById('citation-copy');
+        if (copyBtn) {
+            var copyLabel = copyBtn.querySelector('.citation-copy-label');
+            var copyIcon = copyBtn.querySelector('i');
+            var copyResetTO = null;
+            function copyFeedback(ok) {
+                copyBtn.classList.toggle('is-copied', ok);
+                copyLabel.textContent = ok ? 'Copied' : 'Press Ctrl+C';
+                copyIcon.className = ok ? 'fa-solid fa-check' : 'fa-regular fa-copy';
+                window.clearTimeout(copyResetTO);
+                copyResetTO = window.setTimeout(function() {
+                    copyBtn.classList.remove('is-copied');
+                    copyLabel.textContent = 'Copy';
+                    copyIcon.className = 'fa-regular fa-copy';
+                }, 1800);
+            }
+            copyBtn.addEventListener('click', function() {
+                var text = citCM ? citCM.getValue() : '';
+                if (!text) return;
+                // navigator.clipboard needs a secure context, which a paper page
+                // opened from disk does not have; fall back to a scratch
+                // textarea, and if even that is blocked, select the citation so
+                // the reader can copy it themselves.
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(function() { copyFeedback(true); },
+                                                            function() { selectCitation(); });
+                    return;
+                }
+                var scratch = document.createElement('textarea');
+                scratch.value = text;
+                scratch.setAttribute('readonly', '');
+                scratch.style.position = 'fixed';
+                scratch.style.opacity = '0';
+                document.body.appendChild(scratch);
+                scratch.select();
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+                document.body.removeChild(scratch);
+                if (ok) copyFeedback(true); else selectCitation();
+            });
+            function selectCitation() {
+                if (citCM) { citCM.focus(); citCM.execCommand('selectAll'); }
+                copyFeedback(false);
+            }
+        }
+
+        // Section indicator (scroll nav)
+        var sectionData = [];
+        var scrollTO;
+        function slugify(t){ return t.toLowerCase().trim().replace(/[\s\W-]+/g,'-').replace(/^-+|-+$/g,''); }
+        function extractSections() {
+            sectionData = [];
+            var cnt = document.getElementById('markdown-output-container');
+            if (!cnt) return;
+            var used = new Set();
+            cnt.querySelectorAll('h1,h2,h3').forEach(function(h) {
+                var t = h.textContent.trim();
+                if (!t) return;
+                var id = h.id;
+                if (!id || used.has(id)) { id = slugify(t); var u = id, c = 1; while(used.has(u)) u = id+'-'+(c++); id = u; h.id = id; }
+                used.add(id);
+                var r = h.getBoundingClientRect();
+                sectionData.push({ id: id, title: t, offset: r.top + window.scrollY - 150 });
+            });
+            sectionData.sort(function(a,b){ return a.offset - b.offset; });
+            updateIndicator();
+        }
+        function updateIndicator() {
+            var ic = document.getElementById('section-indicator-container');
+            if (!sectionData.length || !ic) return;
+            clearTimeout(scrollTO);
+            scrollTO = setTimeout(function() {
+                var sy = window.scrollY, ai = 0;
+                for (var i = sectionData.length-1; i >= 0; i--) { if (sy >= sectionData[i].offset) { ai = i; break; } }
+                var cs = sectionData[ai], ps = sectionData[ai-1], ns = sectionData[ai+1];
+                if (ic.dataset.aid === cs.id) return;
+                ic.dataset.aid = cs.id;
+                var h = '';
+                if (ps) h += '<a class="button is-ghost section-nav-link is-prev" href="#'+ps.id+'"><i class="fa-solid fa-arrow-left"></i></a>';
+                h += '<a class="button is-ghost section-nav-link is-active" href="#'+cs.id+'">'+cs.title.toUpperCase()+'</a>';
+                if (ns) h += '<a class="button is-ghost section-nav-link is-next" href="#'+ns.id+'"><i class="fa-solid fa-arrow-right"></i></a>';
+                ic.innerHTML = h;
+            }, 50);
+        }
+        extractSections();
+        window.addEventListener('scroll', updateIndicator);
+        window.addEventListener('resize', extractSections);
+
+        // Smooth scroll
+        document.addEventListener('click', function(e) {
+            var a = e.target.closest('a[href^="#"]');
+            if (a) { e.preventDefault(); var el = document.getElementById(a.getAttribute('href').substring(1)); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+        });
+
+        // QR code - drawn once, dark on white, on its own white plate. It used
+        // to be tinted per theme and redrawn on every switch, which is what made
+        // it vanish: the first draw asked for white modules on white in light
+        // mode, and near-black on #1a1a1a in dark mode. Scanners also want dark
+        // modules on a light field, so the plate is the robust answer.
+        (function initQR() {
+            var qrEl = document.getElementById('share-col');
+            if (!qrEl) return;
+            if (typeof QRCode === 'undefined') { setTimeout(initQR, 100); return; }
+            qrEl.innerHTML = '';
+            new QRCode(qrEl, {
+                text: window.location.href,
+                width: 200,
+                height: 200,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            var img = qrEl.querySelector('img');
+            if (img) img.alt = 'QR code linking to this page';
+        })();
+
+        // CodeMirror for code blocks with auto-height
+        (function initCM() {
+            if (typeof CodeMirror === 'undefined') { setTimeout(initCM, 100); return; }
+            var mm = { python:'python', py:'python', javascript:'javascript', js:'javascript', bash:'shell', sh:'shell', shell:'shell', yaml:'yaml', yml:'yaml' };
+            var cnt = document.getElementById('markdown-output-container');
+            if (!cnt) return;
+            var blocks = cnt.querySelectorAll('figure.highlight');
+            if (!blocks.length) blocks = cnt.querySelectorAll('pre');
+            Array.from(blocks).forEach(function(el) {
+                // Extract code only (skip Hexo gutter line numbers)
+                var codeEl = el.querySelector('.code pre') || el.querySelector('pre code') || el.querySelector('code');
+                var code = codeEl ? codeEl.textContent : el.textContent;
+                // Trim trailing newline to fix extra line number
+                code = code.replace(/\n$/, '');
+                // Detect language: figure.highlight.{lang} or code.language-{lang}
+                var lang = '';
+                var figMatch = el.className.match(/highlight\s+([a-zA-Z0-9_+-]+)/);
+                if (figMatch) lang = figMatch[1].toLowerCase();
+                if (!lang && el.querySelector('code')) {
+                    var codeMatch = el.querySelector('code').className.match(/language-([a-zA-Z0-9_+-]+)/);
+                    if (codeMatch) lang = codeMatch[1].toLowerCase();
+                }
+                var mode = mm[lang] || lang || '';
+                var div = document.createElement('div');
+                el.parentNode.insertBefore(div, el);
+                el.parentNode.removeChild(el);
+                var cm = CodeMirror(div, {
+                    value: code,
+                    mode: mode,
+                    theme: cmTheme,
+                    readOnly: true,
+                    lineNumbers: true,
+                    viewportMargin: Infinity
+                });
+                cmInstances.push(cm);
+            });
+            // Auto-height: refresh after render
+            setTimeout(function() {
+                cmInstances.forEach(function(cm) { cm.refresh(); });
+            }, 50);
+        })();
+
+        // Theme change: switch CodeMirror themes (including citation)
+        function syncEditorTheme() {
+            var newTheme = pageIsDark() ? 'material-darker' : 'github';
+            if (newTheme === cmTheme) return;
+            cmTheme = newTheme;
+            cmInstances.forEach(function(cm) { cm.setOption('theme', cmTheme); });
+            if (citCM) citCM.setOption('theme', cmTheme);
+        }
+        var observer = new MutationObserver(syncEditorTheme);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        // Auto mode follows the OS, which can change while the page is open and
+        // moves no attribute for the observer to see.
+        if (darkQuery.addEventListener) darkQuery.addEventListener('change', syncEditorTheme);
+        else if (darkQuery.addListener) darkQuery.addListener(syncEditorTheme);
+    })();
+    </script>
+
+    <script>
+    /* Glass surface for the bottom nav --------------------------------------
+     * Port of the React Bits GlassSurface effect: a displacement map is drawn
+     * as an SVG data URI at the bar's measured size (a red horizontal ramp, a
+     * blue vertical one differenced over it, and a blurred grey core), then fed
+     * to the filter's three feDisplacementMap passes through backdrop-filter.
+     * Preset: backgroundOpacity 0.77, distortionScale -150, blur 30,
+     * displace 0.9.
+     */
+    (function(){
+        var container = document.querySelector('.navbar-container');
+        if (!container) return;
+        var feImage = document.getElementById('glass-map-navbar');
+        var channels = [
+            { el: document.getElementById('glass-red-navbar'), offset: 0 },
+            { el: document.getElementById('glass-green-navbar'), offset: 10 },
+            { el: document.getElementById('glass-blue-navbar'), offset: 20 }
+        ];
+        var gaussian = document.getElementById('glass-blur-navbar');
+
+        var DISTORTION_SCALE = -150;
+        var BLUR = 30;          // blur inside the map, not a backdrop blur
+        var DISPLACE = 0.9;
+        var BORDER_WIDTH = 0.07;
+        var BRIGHTNESS = 50;
+        var MAP_OPACITY = 0.93;
+        var RADIUS = 32;        // 2rem, matching .navbar-container
+
+        function buildMap(width, height) {
+            var edge = Math.min(width, height) * (BORDER_WIDTH * 0.5);
+            var svg =
+                '<svg viewBox="0 0 ' + width + ' ' + height + '" xmlns="http://www.w3.org/2000/svg">' +
+                '<defs>' +
+                '<linearGradient id="rg" x1="100%" y1="0%" x2="0%" y2="0%">' +
+                '<stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="red"/></linearGradient>' +
+                '<linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">' +
+                '<stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="blue"/></linearGradient>' +
+                '</defs>' +
+                '<rect x="0" y="0" width="' + width + '" height="' + height + '" fill="black"></rect>' +
+                '<rect x="0" y="0" width="' + width + '" height="' + height + '" rx="' + RADIUS + '" fill="url(#rg)"/>' +
+                '<rect x="0" y="0" width="' + width + '" height="' + height + '" rx="' + RADIUS + '" fill="url(#bg)" style="mix-blend-mode: difference"/>' +
+                '<rect x="' + edge + '" y="' + edge + '" width="' + (width - edge * 2) + '" height="' + (height - edge * 2) +
+                '" rx="' + RADIUS + '" fill="hsl(0 0% ' + BRIGHTNESS + '% / ' + MAP_OPACITY + ')" style="filter:blur(' + BLUR + 'px)"/>' +
+                '</svg>';
+            return 'data:image/svg+xml,' + encodeURIComponent(svg);
+        }
+
+        function update() {
+            var box = container.getBoundingClientRect();
+            if (!box.width || !box.height) return;
+            if (feImage) feImage.setAttribute('href', buildMap(box.width, box.height));
+            channels.forEach(function(channel) {
+                if (channel.el) channel.el.setAttribute('scale', String(DISTORTION_SCALE + channel.offset));
+            });
+            if (gaussian) gaussian.setAttribute('stdDeviation', String(DISPLACE));
+        }
+
+        // Safari and Firefox accept the declaration but do not render an SVG
+        // filter in backdrop-filter, so they take the plain-blur fallback.
+        function supportsSvgBackdrop() {
+            var ua = navigator.userAgent;
+            if ((/Safari/.test(ua) && !/Chrome/.test(ua)) || /Firefox/.test(ua)) return false;
+            var probe = document.createElement('div');
+            probe.style.backdropFilter = 'url(#glass-filter-navbar)';
+            return probe.style.backdropFilter !== '';
+        }
+
+        // Hide the bar while the footer is on screen.
+        var footEl = document.querySelector('.paper-doc-footer') || document.querySelector('footer');
+        if (footEl && typeof IntersectionObserver !== 'undefined') {
+            new IntersectionObserver(function(entries) {
+                container.classList.toggle('is-tucked', entries[0].isIntersecting);
+            }).observe(footEl);
+        }
+
+        if (supportsSvgBackdrop()) {
+            container.classList.add('glass-surface--svg');
+            update();
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(function() { setTimeout(update, 0); }).observe(container);
+            } else {
+                window.addEventListener('resize', update);
+            }
+        } else {
+            container.classList.add('glass-surface--fallback');
+        }
+    })();
+    </script>
+
+</body>
+</html>
+
