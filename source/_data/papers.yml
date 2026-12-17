@@ -1,6 +1,31 @@
 # Canonical paper registry — single source of truth.
 # Used by papers/index.md (catalog), the <<slug>> card filter (scripts/paper-cards.js),
 # and project related-paper lists (_partial/paper-card.ejs).
+- slug: ICLR2027TCREFT
+  tags: ["XAI", "Immunology", "TCR-pMHC", "Explainability", "Computational Biology", "Machine Learning"]
+  paper:
+    title: "Explainability from Training with Applications to TCR-Epitope Prediction"
+    publication: "The Fifteenth International Conference on Learning Representations"
+    date:
+      month: April
+      year: 2027
+    abbr: "ICLR"
+  authors:
+    - name: "Jiarui Li"
+    - name: "Zixiang Yin"
+    - name: "Samuel J. Landry"
+    - name: "Zhengming Ding"
+    - name: "Ramgopal R. Mettu"
+  links:
+    - name: "Paper"
+      link: "https://openreview.net/forum?id=PTf4tPbIbN"
+      icon: "fa-regular fa-file"
+    - name: "arXiv"
+      link: "https://arxiv.org/abs/2609.36354"
+      icon: "ai ai-arxiv"
+    - name: "GitHub"
+      link: "https://github.com/Jiarui0923/TCREFT"
+      icon: "fa-brands fa-github"
 - ref: TCRSRIM
   slug: MLCB2026TCRSRIM
   tags: ["XAI", "Immunology", "TCR-pMHC", "Ante-hoc", "Structure Prediction", "Computational Biology", "Machine Learning"]

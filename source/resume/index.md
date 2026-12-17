@@ -82,18 +82,17 @@ publications:
       - authors:
           - { name: "Li, J.", me: true }
           - { name: "Yin, Z." }
-          - { name: "Zhang, Y." }
-          - { name: "Wang, J." }
           - { name: "Landry, S. J." }
           - { name: "Ding, Z." }
           - { name: "Mettu, R. R." }
-        year: 2026
-        title: "Structure-Regularized Interpretable TCR-Epitope Prediction"
-        abbr: "MLCB"
-        venue: "Machine Learning in Computational Biology"
-        awards: ["Oral"]
+        year: 2027
+        title: "Explainability from Training with Applications to TCR-Epitope Prediction"
+        abbr: "ICLR"
+        venue: "In Proceedings of The Fifteenth International Conference on Learning Representations."
         links:
-          - { name: "Paper", link: "https://arxiv.org/abs/2606.30902", icon: "fa-solid fa-paperclip" }
+          - { name: "Paper", link: "https://arxiv.org/abs/2609.36354", icon: "fa-solid fa-paperclip" }
+          - { name: "Web Page", link: "/papers/ICLR2027TCREFT/", icon: "fa-solid fa-circle-nodes" }
+          - { name: "Code", link: "https://github.com/Jiarui0923/TCREFT", icon: "fa-solid fa-code-branch" }
       - authors:
           - { name: "Li, J.", me: true }
           - { name: "Yin, Z." }
@@ -111,6 +110,23 @@ publications:
       - authors:
           - { name: "Li, J.", me: true }
           - { name: "Yin, Z." }
+          - { name: "Zhang, Y." }
+          - { name: "Wang, J." }
+          - { name: "Landry, S. J." }
+          - { name: "Ding, Z." }
+          - { name: "Mettu, R. R." }
+        year: 2026
+        title: "Structure-Regularized Interpretable TCR-Epitope Prediction"
+        abbr: "MLCB"
+        venue: "Machine Learning in Computational Biology"
+        awards: ["Oral"]
+        links:
+          - { name: "Paper", link: "https://arxiv.org/abs/2606.30902", icon: "fa-solid fa-paperclip" }
+          - { name: "Web Page", link: "/papers/MLCB2026TCRSRIM/", icon: "fa-solid fa-circle-nodes" }
+          - { name: "Code", link: "https://github.com/Tulane-Mettu-Landry-Lab/tcr-sr", icon: "fa-solid fa-code-branch" }
+      - authors:
+          - { name: "Li, J.", me: true }
+          - { name: "Yin, Z." }
           - { name: "Smith, H." }
           - { name: "Ding, Z." }
           - { name: "Landry, S. J." }
@@ -123,17 +139,6 @@ publications:
           - { name: "Paper", link: "https://openreview.net/forum?id=S3kSOFhs5m", icon: "fa-solid fa-paperclip" }
           - { name: "Web Page", link: "https://jiarui-li.com/papers/ICLR2026QCAI/", icon: "fa-solid fa-circle-nodes" }
           - { name: "Code", link: "https://github.com/Jiarui0923/QCAI", icon: "fa-solid fa-code-branch" }
-      - authors:
-          - { name: "Yin, Z." }
-          - { name: "Li, J.", me: true }
-          - { name: "Ding, Z." }
-        year: 2025
-        title: "iMIND: Insightful Multi-subject Invariant Neural Decoding"
-        abbr: "NeurIPS"
-        venue: "Advances in Neural Information Processing Systems."
-        links:
-          - { name: "Paper", link: "https://neurips.cc/virtual/2025/poster/119508", icon: "fa-solid fa-paperclip" }
-          - { name: "Web Page", link: "https://zachyin.com/imind/", icon: "fa-solid fa-circle-nodes" }
       - authors:
           - { name: "Li, J.", me: true }
           - { name: "Yin, Z." }
@@ -208,7 +213,8 @@ services:
     columns: ["Journal", "Role", "Review Date(s)"]
     align: ["left", "left", "left"]
     rows:
-      - ["<b><i class=\"fa-solid fa-clipboard-check ri ri-indigo\"></i>PLoS Computational Biology</b>", "Reviewer", "<code>2026/05</code>"]
+      - ["<b><i class=\"fa-solid fa-clipboard-check ri ri-indigo\"></i>J. Mol. Recognit.</b>", "Reviewer", "<code>2026/11</code>"]
+      - ["<b><i class=\"fa-solid fa-clipboard-check ri ri-indigo\"></i>PLOS Comput. Biol.</b>", "Reviewer", "<code>2026/05</code>"]
 
 grants:
   columns: ["Year", "Grant", "Authority", "Amount"]
